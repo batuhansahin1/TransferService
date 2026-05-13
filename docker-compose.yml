@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ewallet-rabbitmq
+    ports:
+      - "5672:5672"   # Spring Boot servislerinin mesaj atacağı asıl port
+      - "15672:15672" # Senin tarayıcıdan izleyeceğin yönetim arayüzü
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    restart: always

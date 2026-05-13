@@ -21,7 +21,30 @@ public class RabbitMQConfig {
 
     @Value("${rabbitmq.routing.key.transfer-created}")
     private String transferCreatedRoutingKey;
+    
+    @Value("${rabbitmq.queue.transfer-completed}")
+    private String transferCompletedQueue;
 
+    @Value("${rabbitmq.routing.key.transfer-completed}")
+    private String transferCompletedRoutingKey;
+
+    
+    @Value("${rabbitmq.queue.transfer-failed}")
+    private String transferFailedQueue;
+
+    @Value("${rabbitmq.routing.key.transfer-failed}")
+    private String transferFailedRoutingKey;
+
+    @Bean
+    public Queue transferFailedQueue() {
+        return new Queue(transferFailedQueue, true);
+    }
+
+    @Bean
+    public Binding transferFailedBinding(Queue transferFailedQueue, TopicExchange transferExchange) {
+        return BindingBuilder.bind(transferFailedQueue).to(transferExchange).with(transferFailedRoutingKey);
+    }
+    
 	@Bean
 	public MessageConverter jsonMessageConverter() {
 		return new Jackson2JsonMessageConverter();
@@ -46,5 +69,14 @@ public class RabbitMQConfig {
                 .bind(transferCreatedQueue)
                 .to(transferExchange)
                 .with(transferCreatedRoutingKey);
+    }
+    @Bean
+    public Queue transferCompletedQueue() {
+        return new Queue(transferCompletedQueue, true);
+    }
+
+    @Bean
+    public Binding transferCompletedBinding(Queue transferCompletedQueue, TopicExchange transferExchange) {
+        return BindingBuilder.bind(transferCompletedQueue).to(transferExchange).with(transferCompletedRoutingKey);
     }
 }

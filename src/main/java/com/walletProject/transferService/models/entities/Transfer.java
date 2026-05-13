@@ -8,12 +8,18 @@ import com.walletProject.transferService.models.enums.TransferStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "transfers", indexes = {
@@ -22,10 +28,12 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 @Builder
+@NoArgsConstructor
 public class Transfer {
 
-	@Column(nullable = false)
-	private UUID id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int id;
 	
 	@Column(nullable = false)
 	private String senderIban;
@@ -35,10 +43,10 @@ public class Transfer {
 	
 	@Column(nullable = false, precision = 19, scale = 4)
 	private BigDecimal amount;
-	
-	
+	 
+	@Enumerated(EnumType.STRING)
 	private TransferStatus status;
-	
+	 
 	private LocalDateTime createdAt;
 	
 	@Column(nullable = false, unique = true, updatable = false, length = 50)

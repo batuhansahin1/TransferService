@@ -21,7 +21,8 @@ public class TransferController {
 	private final TransferService transferService;
 	
 	
-	@PostMapping
+	
+	@PostMapping("/initiate")
 	public ResponseEntity<TransferResponse> initiateTransfer(@RequestBody TransferRequest transferRequest){
 		
 		TransferResponse transferResponse=transferService.initiateTransfer(transferRequest);
