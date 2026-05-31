@@ -1,6 +1,7 @@
 package com.walletProject.transferService.business.concretes;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Service;
 import com.walletProject.transferService.business.abstracts.TransferService;
 import com.walletProject.transferService.business.requests.TransferRequest;
 import com.walletProject.transferService.business.responses.TransferResponse;
+import com.walletProject.transferService.core.utilities.client.BankingClient;
+import com.walletProject.transferService.core.utilities.errors.InvalidIbanException;
 import com.walletProject.transferService.messaging.abstracts.TransferEventPublisher;
 import com.walletProject.transferService.models.entities.Transfer;
 import com.walletProject.transferService.models.enums.TransferStatus;
@@ -27,14 +30,27 @@ public class TransferManager implements TransferService {
 	
 	private final TransferRepository transferRepository;
     private final TransferEventPublisher eventPublisher; // Saga mimarisi için RabbitMQ tetikleyicisi
-
+    private final BankingClient bankingClient;
     @Override
     @Transactional // Veritabanına kayıt başarısız olursa RabbitMQ'ya mesaj GİTMESİN diye kilitliyoruz.
     public TransferResponse initiateTransfer(TransferRequest request) {
         
+    	
         log.info("Yeni transfer talebi alındı. Gönderen: {}, Alıcı: {}", 
                  request.getSenderIban(), request.getReceiverIban());
-
+       boolean isReceiverValid=bankingClient.checkIbanExists(request.getReceiverIban());
+       boolean isSenderValid=bankingClient.checkIbanExists(request.getSenderIban());
+        System.out.println("receiver :"+isReceiverValid+"sender :"+isSenderValid);
+       if(!isReceiverValid) {
+    	   //parayı ana hesaba iade et ama burada zaten para transferi işlenmedi
+    	   
+    	   throw new InvalidIbanException("Receiver iban is not valid or does not exist");
+    	   
+       }
+       if(!isSenderValid) {
+    	   
+    	   throw new InvalidIbanException("Sender iban is not valid or does not exist");
+       }
         // 1. İş Mantığı Doğrulamaları (Business Validations)
         validateTransferRequest(request);
 
@@ -92,5 +108,13 @@ public class TransferManager implements TransferService {
         String uuidPart = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
         return "TRX-" + uuidPart;
     }
+
+	@Override
+	public List<Transfer> getTransfersByEmail(String email) {
+		
+		
+		
+		return null;
+	}
 	
 }

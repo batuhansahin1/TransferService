@@ -46,7 +46,7 @@ public class Transfer {
 	 
 	@Enumerated(EnumType.STRING)
 	private TransferStatus status;
-	 
+	   
 	private LocalDateTime createdAt;
 	
 	@Column(nullable = false, unique = true, updatable = false, length = 50)
